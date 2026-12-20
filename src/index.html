@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b201d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lanternfox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="sa" aria-hidden="true"></div>
+<div id="app">
+<canvas id="c" aria-label="Lanternfox game"></canvas>
+
+<section id="title" class="screen on" aria-label="Title">
+  <div class="tcol">
+    <div class="ttop">
+      <h1 class="logo">Lanternfox</h1>
+      <p class="tagline">Loop your light. Grow the wildwood.</p>
+    </div>
+    <div class="tbot">
+      <button class="btn primary huge" data-act="play" data-focus>Play</button>
+      <div class="trow">
+        <button class="btn" data-act="sanct"><img class="ico sm" alt="" data-icon="grove">Sanctuary<b id="sBadge" class="badge"></b></button>
+        <button class="btn" data-act="quests"><img class="ico sm" alt="" data-icon="chest">Quests<b id="qBadge" class="badge"></b></button>
+        <button class="btn" data-act="guide"><img class="ico sm" alt="" data-icon="guide">Field Guide<b id="gBadge" class="badge"></b></button>
+        <button class="btn" data-act="settings"><img class="ico sm" alt="" data-icon="moon">Settings</button>
+        <button class="btn" data-act="arena"><img class="ico sm" alt="" data-icon="bolt">Spell Arena</button>
+      </div>
+      <div class="wallet"><img class="ico" alt="" data-icon="petal"><b id="tPetals">0</b><span>moonpetals</span></div>
+      <p class="meta" id="tMeta"></p>
+    </div>
+  </div>
+</section>
+
+<section id="select" class="screen dim" aria-label="Choose your critter">
+  <div class="panel wide">
+    <header><h2>Choose your critter</h2><div class="wallet sm"><img class="ico" alt="" data-icon="petal"><b id="sPetals">0</b></div></header>
+    <div id="critters" class="cgrid"></div>
+    <div id="abilRow" class="gloom loopr landr" role="group" aria-label="Innate abilities"></div>
+    <div id="landRow" class="gloom loopr landr" role="group" aria-label="Land"></div>
+      <p id="homeBuffs" class="hint small hbuffs"></p>
+    <div id="loopRow" class="gloom loopr" role="group" aria-label="Loop style"></div>
+    <div id="gloomRow" class="gloom" hidden></div>
+    <footer><button class="btn" data-act="back">Back</button><button class="btn primary" id="startBtn" data-act="start" data-focus>Start the night</button></footer>
+  </div>
+</section>
+
+<section id="den" class="screen dim" aria-label="The Den">
+  <div class="panel wide">
+    <header><div><h2 id="denTitle">What you carry tonight</h2><p class="hint" id="denHint"></p></div><div class="wallet sm" id="denWallet"><img class="ico" alt="" data-icon="totem"><b id="dPetals"></b></div></header>
+    <div id="shop" class="sgrid"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="ritual" class="screen dim" aria-label="Plant the Moonwell">
+  <div class="panel wide">
+    <header><div><h2>Plant the Moonwell</h2><p class="hint" id="ritHint"></p></div><div class="wallet sm"><img class="ico" alt="" data-icon="petal"><b id="ritPetals"></b></div></header>
+    <div id="ritBody"></div>
+    <footer class="ritfoot"><p class="ritprev" id="ritPrev" aria-live="polite"></p><button class="btn" data-act="back">Not now</button><button class="btn primary" data-act="ritGo" id="ritGo" data-focus>Plant</button></footer>
+  </div>
+</section>
+
+<section id="quests" class="screen dim" aria-label="Quests">
+  <div class="panel">
+    <header><div><h2>Quest board</h2><p class="hint" id="qSub">Daily and weekly tasks pay moonpetals and totems for your Moonwell grove.</p></div></header>
+    <div id="qTasks"></div>
+    <h3 class="qhead">Quests</h3>
+    <ul id="qlist" class="qlist"></ul>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="guide" class="screen dim" aria-label="Field Guide">
+  <div class="panel wide">
+    <header><div><h2>Field Guide</h2><p class="hint">Loop gloom to plant a grove. Whatever falls inside decides what grows.</p></div><div class="wallet sm"><b id="gCount">0</b></div></header>
+    <div class="gtabs" role="tablist"><button class="tab" role="tab" data-act="gtab" data-id="groves">Groves</button><button class="tab" role="tab" data-act="gtab" data-id="wild">Wildlife</button><button class="tab" role="tab" data-act="gtab" data-id="forest">Forest &amp; lands</button><button class="tab" role="tab" data-act="gtab" data-id="home">Sanctuary</button></div>
+    <div id="gbody"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<div id="hub" class="hubhud" hidden>
+  <div class="htop">
+    <div id="hVisit" class="hlv" hidden><b id="hLevel"></b><span id="hNext" class="hnext"></span></div>
+    <div class="hright">
+      <button class="hres hseeds" data-act="heartOpen" id="hSeeds" aria-label="Heartseeds: open the Heart Tree"><img class="ico" alt="" data-icon="heartseed"><b id="hSeedsN">0</b></button>
+      <div class="wallet sm" id="hWallet"><img class="ico" alt="" data-icon="petal"><b id="hPetals">0</b></div>
+      <button class="hres htrail" data-act="homeTrail" id="hTrail" aria-pressed="true" aria-label="Light trail: on" title="Light trail"><img class="ico" alt="" data-icon="trail"></button>
+      <button class="btn" data-act="hubLeave" id="hLeave" hidden>Back to Sanctuary</button>
+      <button class="hmenu" data-act="hubMenu" id="hMenu" aria-label="Menu"><span class="burger"><i></i><i></i><i></i></span><span class="hmlab">Menu</span><i id="hMenuDot" class="mdot" hidden></i></button>
+    </div>
+  </div>
+  <p id="hubHint" class="hubhint"></p>
+  <div class="hprompts" id="hPrompts"><button id="hubDone" class="btn hdone" data-act="hubDone" hidden></button><button id="hubPrompt" class="btn primary hprompt" data-act="hubUse" hidden></button><button id="hubFeed" class="btn hfeed" data-act="hubFeed" hidden></button></div>
+  <div class="hcorner left">
+    <div id="satchel" class="satchel tray" role="group" aria-label="Keepsakes" hidden></div>
+    <button class="hround" data-act="satTray" id="satBtn" aria-label="Satchel of keepsakes"><img class="ico" alt="" id="satImg" data-icon="satchel"><span class="hrlab" id="satLab">Satchel</span><b id="satN" class="cnt"></b></button>
+  </div>
+  <div class="hcorner right">
+    <div id="tendBar" class="tendbar tray" role="group" aria-label="Tending gifts" hidden></div>
+    <button class="hround" data-act="tendTray" id="tendBtn" aria-label="Tending gifts"><img class="ico" alt="" data-icon="tend_song"><span class="hrlab">Gifts</span><i id="tendDot" class="mdot" hidden></i></button>
+  </div>
+</div>
+
+<section id="hmenu" class="screen dim" aria-label="Sanctuary menu">
+  <div class="panel">
+    <header><div><h2>Sanctuary</h2><p class="hint" id="hmSub"></p></div><div class="wallet sm"><img class="ico" alt="" data-icon="petal"><b id="hmPetals">0</b></div></header>
+    <div id="hmGrid" class="hmgrid"></div>
+    <footer><button class="btn ghost" data-act="toTitle" id="hmTitle">Title screen</button><button class="btn" data-act="back">Close</button><button class="btn primary" data-act="play" data-focus>Start a night</button></footer>
+  </div>
+</section>
+
+<section id="nights" class="screen dim" aria-label="Moonwell: past nights">
+  <div class="panel wide">
+    <header><div><h2>The Moonwell</h2><p class="hint">Walk through the forests you grew on past nights.</p></div></header>
+    <div id="nlist" class="nlist"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="friends" class="screen dim" aria-label="Your Sanctuary">
+  <div class="panel wide">
+    <header><div><h2>Your Sanctuary</h2><p class="hint" id="fHint"></p></div><div class="wallet sm"><img class="ico" alt="" data-icon="home"><b id="fCount">0</b></div></header>
+    <div id="fbody" class="fbody"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="visit" class="screen vsheet" aria-label="Visit">
+  <div class="vcard">
+    <div class="vhead"><img id="vPic" alt=""><div><b id="vName"></b><span id="vSub"></span><span id="vHearts" class="vhearts"></span></div><button class="btn vbye" data-act="back" aria-label="Goodbye">Goodbye</button></div>
+    <p id="vLine" class="vline"></p>
+    <div id="vActs" class="vacts"></div>
+    <div id="vTreats" class="vtreats" hidden></div>
+  </div>
+</section>
+
+<section id="heart" class="screen dim" aria-label="The Heart Tree">
+  <div class="panel wide">
+    <header><div><h2>The Heart Tree</h2><p class="hint" id="htHint"></p></div><div class="wallet sm"><img class="ico" alt="" data-icon="heartseed"><b id="htSeeds">0</b></div></header>
+    <div id="htBody"></div>
+    <footer><button class="btn" data-act="spiritGo" id="htSpirit"><img class="ico sm" alt="" data-icon="evolve">Enter the Spirit Realm</button><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="garden" class="screen dim" aria-label="Garden Grove">
+  <div class="panel wide">
+    <header><div><h2>Garden Grove</h2><p class="hint" id="gdHint"></p></div></header>
+    <div id="gdBody"></div>
+    <footer><button class="btn" data-act="gWaterAll" id="gdWater">Call the animals to water</button><button class="btn" data-act="gHarvestAll" id="gdAll">Harvest all</button><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="glade" class="screen dim" aria-label="Firefly Glade">
+  <div class="panel wide">
+    <header><div><h2>Firefly Glade</h2><p class="hint" id="glHint"></p></div></header>
+    <div id="glBody"></div>
+    <footer><button class="btn" data-act="glClear" id="glClear">Clear swarm</button><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="trader" class="screen dim" aria-label="Tansy the Peddler">
+  <div class="panel wide">
+    <header><div><h2>Tansy the Peddler</h2><p class="hint" id="trHint"></p></div></header>
+    <div id="trBody"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="fam" class="screen dim" aria-label="Familiar">
+  <div class="panel wide">
+    <header><div><h2 id="famTitle">Familiar</h2><p class="hint" id="famHint"></p></div></header>
+    <div id="famBody"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="seedcart" class="screen dim" aria-label="Seed Cart">
+  <div class="panel wide">
+    <header><div><h2>Seed Cart</h2><p class="hint" id="scHint"></p></div></header>
+    <div id="scBody"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="decor" class="screen dim" aria-label="A plant">
+  <div class="panel">
+    <header><div><h2 id="dcName"></h2><p class="hint" id="dcHint"></p></div></header>
+    <footer><button class="btn" data-act="dcDig">Dig it up</button><button class="btn primary" data-act="back" data-focus>Keep it</button></footer>
+  </div>
+</section>
+
+<section id="kitchen" class="screen dim" aria-label="Campfire">
+  <div class="panel wide">
+    <header><div><h2>Campfire</h2><p class="hint">Cook a dish from what you forage and farm, then serve it as tonight's meal. It gives you a boon for your next night, stronger for every friend at the table.</p></div></header>
+    <div id="kMeal" class="ktreats"></div>
+    <div id="kPantry" class="kpantry" role="group" aria-label="Ingredients"></div>
+    <div id="kCook" class="kcook"></div>
+    <div id="kTreats" class="ktreats"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="evoshow" class="screen" aria-label="Your critter is changing">
+  <canvas id="evoCv" aria-hidden="true"></canvas>
+  <div class="evstxt" aria-live="polite"><b id="evoT1"></b><span id="evoT2"></span></div>
+  <div class="evsbar"><button class="btn primary" id="evoDone" data-act="evoDone" hidden>Continue</button></div>
+</section>
+<section id="evolve" class="screen dim" aria-label="Evolve your critter">
+  <div class="panel wide">
+    <header><div><h2>Spirit of the Heart Tree</h2><p class="hint">The Heart Tree's light can awaken a critter's spirit. Each evolution is permanent, and goes with that critter into every night.</p></div><div class="wallet sm"><img class="ico" alt="" data-icon="petal"><b id="ePetals">0</b></div></header>
+    <div id="eCrits" class="ecrits" role="group" aria-label="Critters"></div>
+    <div id="eBody" class="ebody"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="bless" class="screen dim" aria-label="Heart Tree blessings">
+  <div class="panel wide">
+    <header><div><h2>The Heart Tree</h2><p class="hint" id="bHint"></p></div></header>
+    <div id="blist" class="blist"></div>
+    <footer><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="settings" class="screen dim" aria-label="Settings">
+  <div class="panel narrow">
+    <header><h2>Settings</h2></header>
+    <div class="togs">
+      <button class="tog" data-act="set" data-set="sfx">Sound effects<em>On</em></button>
+      <button class="tog" data-act="set" data-set="music">Music<em>On</em></button>
+      <button class="tog" data-act="set" data-set="shake">Screen shake<em>On</em></button>
+      <button class="tog" data-act="set" data-set="nums">Damage numbers<em>On</em></button>
+      <button class="tog" data-act="set" data-set="lvAuto">Upgrade menu opens right away<em>Off</em></button>
+      <button class="tog" data-act="set" data-set="mapOff">Hide the mini map<em>Off</em></button>
+      <button class="tog" data-act="set" data-set="tutOff">Skip Kyu's lessons<em>Off</em></button>
+    </div>
+    <div class="togs testing" aria-label="For testing">
+      <p class="hint small">For testing (to be removed before release)</p>
+      <button class="btn sm" data-act="testGift" id="testGift">Give me 25 Heartseeds and 100,000 moonpetals</button>
+      <button class="btn sm" data-act="testTut" id="testTut">Play Kyu's home lessons again</button>
+      <button class="btn sm" data-act="testForm" id="testForm">Look at Kit's forms: off (showing the real one). Tap to step through</button>
+      <button class="tog" data-act="set" data-set="testWide">Moonwell grove at its widest<em>Off</em></button>
+      <button class="tog" data-act="set" data-set="testSoils">Every ground in the Moonwell<em>Off</em></button>
+    </div>
+    <p class="hint small">Your lantern leaves a trail of light. Cross your own trail to close a loop: everything inside blooms and a grove takes root. Gloom that falls inside a grove makes it grow, and each kind of gloom grows something different. Protect the wildlife that moves in from Gloomhounds. Move by dragging anywhere, WASD, arrow keys or a gamepad. Pause: the Pause button at the top right, Esc, P or Start. Level up: press 1–4.</p>
+    <footer><button class="btn danger ghost" id="resetBtn" data-act="reset">Reset all progress</button><button class="btn primary" data-act="back" data-focus>Done</button></footer>
+  </div>
+</section>
+
+<section id="levelup" class="screen dim" aria-label="Level up">
+  <div class="lvwrap">
+    <h2 class="lvtitle" id="lvTitle">Level up!</h2>
+    <div id="cards" class="cards"></div>
+    <p class="hint" id="lvHint"></p>
+    <div class="lvbar">
+      <button class="btn sm" id="rerollBtn" data-act="reroll"><img class="ico xs" alt="" data-icon="reroll">Reroll <b>0</b></button>
+      <button class="btn sm" id="banishBtn" data-act="banish"><img class="ico xs" alt="" data-icon="banish">Banish <b>0</b></button>
+      <button class="btn sm" id="swapBtn" data-act="swap">Swap a power</button>
+      <button class="btn sm ghost" id="skipBtn" data-act="skip">Skip</button>
+      <button class="btn sm" id="lvLater" data-act="lvLater" hidden>Later</button>
+    </div>
+  </div>
+</section>
+
+<section id="wild" class="screen dim" aria-label="Wild Cards">
+  <div class="lvwrap">
+    <h2 class="lvtitle">Wild Cards</h2>
+    <p class="hint wsub">Draw one to shake up the night. Win its challenge for the reward.</p>
+    <div id="wcards" class="cards wcards"></div>
+    <div class="lvbar"><button class="btn sm ghost" data-act="wleave">Leave the stone</button></div>
+  </div>
+</section>
+<section id="chest" class="screen dim" aria-label="Chest">
+  <div class="chestwrap">
+    <h2 id="chestTitle">Treasure!</h2>
+    <canvas id="chestCv" width="260" height="230"></canvas>
+    <div id="chestRes" class="chestres" aria-live="polite"></div>
+    <button class="btn primary" id="chestOk" data-act="chestOk" hidden>Continue</button>
+  </div>
+</section>
+
+<section id="pause" class="screen dim" aria-label="Paused">
+  <div class="panel narrow">
+    <header><h2>Paused</h2></header>
+    <div id="pauseStats" class="stats"></div>
+    <ul id="pauseInv" class="inv"></ul>
+    <footer class="three"><button class="btn ghost" id="giveUpBtn" data-act="giveup">Give up</button><button class="btn" data-act="settings">Settings</button><button class="btn primary" data-act="resume" data-focus>Resume</button></footer>
+  </div>
+</section>
+
+<section id="over" class="screen dim" aria-label="Run summary">
+  <div class="panel">
+    <header class="center"><div><h2 id="overTitle"></h2><p class="hint" id="overSub"></p></div></header>
+    <div class="maps"><canvas id="overMap" class="fmap" width="560" height="170" aria-label="Map of the forest you grew"></canvas><canvas id="overLand" class="lmap" width="260" height="170" aria-label="How much of the land you restored"></canvas></div>
+    <div id="overStats" class="stats"></div>
+    <div id="overPetals" class="petals"></div>
+    <div id="overHome" class="ohome"></div>
+    <div id="overQuests"></div>
+    <footer class="three"><button class="btn" data-act="home">Home</button><button class="btn" id="overDen" data-act="sanct">Sanctuary</button><button class="btn primary" data-act="again" data-focus>Play again</button></footer>
+  </div>
+</section>
+
+<section id="victory" class="screen dim" aria-label="Dawn">
+  <div class="panel narrow center">
+    <header class="center"><h2>Dawn breaks!</h2></header>
+    <p class="vic"><img class="ico big" alt="" data-icon="sunflare"></p>
+    <p class="hint"><span id="vicBoss">The Gloom Mother</span> is defeated and your reward is safe: <b id="vicPetals" class="gold">+0</b> moonpetals.</p>
+    <p class="hint" id="vicGrow">Keep going, and your whole forest shrinks to a little patch at the heart of a bigger world, ten times the size. Everything is measured one size up. You keep your powers; the gloom grows with you.</p>
+    <footer><button class="btn" data-act="headhome">Head home</button><button class="btn primary" data-act="grow" data-focus>Grow bigger</button></footer>
+  </div>
+</section>
+
+<div id="arena" hidden aria-label="Spell Arena controls">
+  <div class="asheet" id="aSheet" hidden></div>
+  <div class="abar">
+    <button class="btn sm primary" data-act="aOpen" id="aOpenBtn">Spells</button>
+    <button class="btn sm" data-act="aSlow" id="aSlowBtn">Speed 1x</button>
+    <button class="btn sm" data-act="aSweep">Clear field</button>
+    <button class="btn sm ghost" data-act="aExit">Leave</button>
+  </div>
+</div>
+<div id="kyuBox" class="kyubox" data-act="kyuNext" hidden><canvas id="kyuFace" width="120" height="120" aria-hidden="true"></canvas><div class="kyutxt"><b>Kyu</b><p id="kyuText" aria-live="polite"></p></div><span id="kyuNext" class="kyunext">Next ▸</span><button id="kyuSkip" class="kyuskip" data-act="kyuSkip" hidden>Skip</button></div>
+<div id="tutRings" aria-hidden="true"></div>
+<div id="tutPtr" aria-hidden="true" hidden><svg viewBox="0 0 44 52" width="44" height="52"><path d="M22 49 L5 27 L15 27 L15 4 L29 4 L29 27 L39 27 Z" fill="#ffd76b" stroke="#2a1630" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div id="toasts" aria-live="polite"></div>
+<button id="upBtn" data-act="upgrades" aria-label="Choose your upgrades" hidden><span class="upar">▲</span><span><b id="upN">Level up</b><em id="upSub">Choose upgrades</em></span><kbd>U</kbd></button>
+<button id="totemBtn" data-act="totem" aria-label="Place a totem" hidden><img class="ico" alt="" data-icon="totem"><span><b id="totemN">1</b><em>Totem</em></span><kbd>T</kbd></button>
+<button id="pauseBtn" data-act="pause" aria-label="Pause"><i class="pbars"><span></span><span></span></i><b>Pause</b><kbd>Esc</kbd></button>
+</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

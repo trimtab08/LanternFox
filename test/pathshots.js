@@ -1,0 +1,31 @@
+// screenshots of the lantern paths and the four areas
+const { open } = require('./lib');
+(async () => {
+  const { browser, page, errors } = await open({ width: 1280, height: 720 }, { dpr: 1, fresh: true });
+  const run = (fn, arg) => page.evaluate(fn, arg);
+  await run(() => { const L = __lf, s = L.sanct(); s.hs = 12; s.pantry = { berry: 5, dew: 3, hip: 2, cap: 4, acorn: 3 }; s.arrivals = ['bunny', 'bird', 'snail', 'mouse', 'fawn', 'bunny']; L.enterHub(); L.UI.hubShow(); L.G.testMode = true;
+    for (const k of ['well', 'picnic', 'glade', 'garden']) L.plantHeartseed(k); L.plantHeartseed('hub'); L.plantHeartseed('garden');
+    L.hsteps(60 * 4); L.plantPlot(0, 'berry'); L.plantPlot(1, 'cap'); L.plantPlot(2, 'acorn'); s.cyc++; L.plantPlot(3, 'dew'); L.G.hub.bugs = []; for (let i = 0; i < 8; i++) L.spawnBug(); L.hsteps(60 * 30); });
+  const shot = async (x, y, name) => { await run(({ x, y }) => { const G = __lf.G; G.testMode = false; G.player.x = x; G.player.y = y + 50; G.cam.x = x; G.cam.y = y; const t = document.querySelector('#toasts'); if (t) t.innerHTML = ''; __lf.UI.hubShow(); }, { x, y }); await page.waitForTimeout(450); await page.screenshot({ path: `/tmp/p_${name}.png` }); };
+  await shot(0, 40, 'hub');
+  await shot(520, 20, 'pathE');
+  await shot(860, 20, 'well');
+  await shot(-860, 20, 'picnic');
+  await shot(560, -640, 'glade');
+  await shot(-560, -640, 'gardenw');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await shot(-300, -200, 'phone');
+  await run(() => { __lf.UI.heart(); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: '/tmp/p_heart_phone.png' });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await run(() => { __lf.UI.garden(0); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: '/tmp/p_garden.png' });
+  const fps = await run(() => { const L = __lf; L.UI.hubShow(); const G = L.G; G.player.x = 300; G.player.y = -300; G.cam.x = 300; G.cam.y = -300; for (let i = 0; i < 10; i++) L.render(); const t0 = performance.now(); for (let i = 0; i < 60; i++) L.render(); return Math.round((performance.now() - t0) / 60 * 10) / 10; });
+  console.log('render ms/frame', fps);
+  const fps0 = await run(() => { const L = __lf, G = L.G, S = G.hub.shapes; const t0 = performance.now(); G.dbg = { veil: 1 }; for (let i = 0; i < 60; i++) L.render(); G.dbg = {}; return Math.round((performance.now() - t0) / 60 * 10) / 10; });
+  console.log('without the veil', fps0);
+  console.log('errors', errors.filter((e) => !e.includes('ERR_FAILED')));
+  await browser.close();
+})();
