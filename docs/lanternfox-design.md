@@ -1742,3 +1742,10 @@ Settings → For testing → **Play Kyu's home lessons again**: clears the lesso
 - The lessons still do not cover: growing a grove further with moonpetals, Customize, harvesting, the Den's list, Tansy, the Spirit Realm beyond its one line, later rounds and Awakenings.
 - The live shared site (GitHub Pages) is not updated by this; it needs its own upload.
 
+## Where the source is kept (Dec 19, 2026)
+Ben asked whether the work can be picked up on another computer. It can, from the same Claude chat. As a backup that does not depend on the chat's workspace, the source is on GitHub:
+- **`trimtab08/LanternFox`, branch `source`:** `src/`, `test/`, `docs/`, `build.py`, `build_pwa.py`, a few reference pictures and a README with the build and test commands. Not there: `dist/`, screenshots, Steam page clips, the shelved painted-art sheets, old backups.
+- **Branch `main` and `gh-pages`:** the built installable game (the live site is served from `gh-pages`).
+- **To carry on in a fresh workspace:** clone the `source` branch into `/home/claude/lanternfox`, run `python3 build.py`, and work as before.
+- **Keeping it current:** the `source` branch is only as new as its last push. After a session of changes, copy `src`, `test`, `docs` and the two build scripts into the clone at `/home/claude/lanternfox-src`, commit and push `source`. The repository is public.
+
